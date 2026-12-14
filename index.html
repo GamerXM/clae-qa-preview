@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CLAE QA preview — fictional</title>
+<style>
+  :root { --bg:#f7f2eb; --surface:#fffdf9; --ink:#292521; --muted:#6b625b; --line:#eadfd2; --accent:#c66a3d; --fg:#fff8f3; --info:#3d5270; --info-bg:#e7eef6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Outfit, ui-sans-serif, system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+  main.phone { max-width: 390px; }
+  h1,h2 { font-family: Georgia, serif; font-weight: 500; margin: 0; }
+  .banner, .card { border-radius: 18px; }
+  .banner { background: var(--info-bg); color: var(--info); padding: 12px 16px; font-size: 14px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  button { min-height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 0 14px; font: inherit; }
+  button.on { background: var(--accent); color: var(--fg); border-color: transparent; }
+  .card { background: var(--surface); padding: 16px; margin-top: 12px; box-shadow: 0 8px 24px rgba(44,36,30,.06); }
+  .muted { color: var(--muted); font-size: 14px; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .pill { display:inline-block; border-radius:999px; background:#f4eee6; padding: 4px 10px; font-size: 12px; }
+  input { width:100%; min-height:44px; border-radius:16px; border:1px solid var(--line); padding: 0 14px; font: inherit; margin-top: 12px; }
+</style>
+</head>
+<body>
+<main id="app">
+  <p class="banner">QA preview only. Maya Chen, Jordan P, Sam K, Riley M, and Avery L are fictional. Nothing is saved. This file is not the live website.</p>
+  <p class="muted" style="margin-top:18px;letter-spacing:.14em;text-transform:uppercase;font-size:12px">Fictional preview</p>
+  <h1 style="font-size:40px;margin-top:8px">CLAE Agent Portal</h1>
+  <div class="row">
+    <button id="agent" class="on" type="button">Agent dashboard</button>
+    <button id="admin" type="button">Admin review</button>
+    <button id="phone" type="button">Phone width</button>
+  </div>
+  <div id="view"></div>
+  <div class="grid">
+    <div class="card"><strong>Notifications</strong><p class="muted">Not included in this version. No alerts are sent.</p></div>
+    <div class="card"><strong>Messages</strong><p class="muted">Not included in this version. There is no chat.</p></div>
+  </div>
+</main>
+<script>
+const deals = [
+  {id:"QA-101", customer:"Jordan P", needed:"The account number is hard to read.", days:4, lane:"action", note:""},
+  {id:"QA-102", customer:"Sam K", needed:"A sample bill is waiting for review.", days:2, lane:"review", note:"Contacted customer"},
+  {id:"QA-103", customer:"Riley M", needed:"Another sample page is needed.", days:6, lane:"correction", note:""},
+  {id:"QA-104", customer:"Avery L", needed:"Marked accepted in this preview only.", days:1, lane:"accepted", note:""}
+];
+let screen = "agent";
+let lane = "all";
+const label = {action:"Action needed", review:"Under review", correction:"Send another bill", accepted:"Accepted"};
+function draw() {
+  const root = document.getElementById("view");
+  if (screen === "admin") {
+    root.innerHTML = '<h2 style="margin-top:24px">Admin review</h2><p class="muted">Sample only. These buttons do not touch the live site.</p>' +
+      deals.map(d => '<article class="card"><strong>Maya Chen · '+d.id+' · '+d.customer+'</strong><div class="row"><button data-set="'+d.id+'" data-lane="accepted">'+(d.lane==="accepted"?"Accepted":"Accept")+'</button><button data-set="'+d.id+'" data-lane="correction">'+(d.lane==="correction"?"Asked for another":"Send another")+'</button></div>'+(d.note?'<p>'+d.note+' <button data-clear="'+d.id+'">Remove</button></p>':'')+'</article>').join("");
+    return;
+  }
+  const shown = deals.filter(d => (lane==="all"||d.lane===lane));
+  root.innerHTML = '<h2 style="margin-top:24px">Welcome back, Maya</h2><p class="muted">Fictional Commons number 21. '+deals.filter(d=>d.lane==="action").length+' deals need attention.</p><div class="grid">'+["action","review","correction","accepted"].map(id=>'<button data-filter="'+id+'" class="'+(lane===id?"on":"")+'">'+label[id]+'<br>'+deals.filter(d=>d.lane===id).length+'</button>').join("")+'</div><input id="q" placeholder="Search customer or deal number" />' +
+    shown.map(d => '<article class="card"><strong>'+d.id+' / '+d.customer+'</strong><p class="muted">Common Energy · sample · '+d.days+' days</p><p>'+d.needed+'</p><span class="pill">'+label[d.lane]+'</span>'+(d.note?'<p>'+d.note+' <button data-clear="'+d.id+'">Remove</button></p>':'')+'<div class="row"><button data-note="'+d.id+'" data-text="Contacted customer">Contacted customer</button><button data-note="'+d.id+'" data-text="Waiting for a new bill">Waiting for a new bill</button></div>'+(d.id==="QA-101"?'<div class="row"><button data-upload="1">Choose a sample file</button></div>':'')+'</article>').join("");
+}
+document.getElementById("view").addEventListener("click", (event) => {
+  const t = event.target.closest("button");
+  if (!t) return;
+  if (t.dataset.filter) lane = lane===t.dataset.filter ? "all" : t.dataset.filter;
+  if (t.dataset.set) { const deal = deals.find(d => d.id===t.dataset.set); deal.lane = deal.lane===t.dataset.lane ? "action" : t.dataset.lane; }
+  if (t.dataset.clear) { const deal = deals.find(d => d.id===t.dataset.clear); deal.note = ""; if (deal.lane==="accepted" || deal.lane==="correction") deal.lane = "action"; }
+  if (t.dataset.note) deals.find(d => d.id===t.dataset.note).note = t.dataset.text;
+  if (t.dataset.upload) alert("Preview only. This file is not stored and is not sent to the live site.");
+  draw();
+});
+document.getElementById("agent").onclick = () => { screen="agent"; document.getElementById("agent").classList.add("on"); document.getElementById("admin").classList.remove("on"); draw(); };
+document.getElementById("admin").onclick = () => { screen="admin"; document.getElementById("admin").classList.add("on"); document.getElementById("agent").classList.remove("on"); draw(); };
+document.getElementById("phone").onclick = () => document.querySelector("main").classList.toggle("phone");
+draw();
+</script>
+</body>
+</html>
